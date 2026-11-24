@@ -8,7 +8,7 @@ const download=(name,rows)=>{const csv="\ufeff"+rows.map(r=>r.map(clean).join(",
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();a.remove()};
 
 export default function Admin(P){
-const{session,profile,logout,ct,setC}=P;
+const{session,profile,logout,ct,setC,regOpen,setRegOpen}=P;
 const[em,setEm]=useState(""),[pw,setPw]=useState(""),[er,setEr]=useState(""),[tab,setT]=useState("reg"),
 [regs,setRegs]=useState([]),[abss,setAbss]=useState([]),[links,setLinks]=useState({}),[draft,setDraft]=useState(ct),[msg,setMsg]=useState(""),[q,setQ]=useState(""),[sf,setSf]=useState("All"),[enrs,setEnrs]=useState([]),[wkf,setWkf]=useState("All");
 const isAdmin=!!(profile&&profile.is_admin);
@@ -47,6 +47,11 @@ const wks=draft.workshops||[];
 const edWk=(i,field,v)=>setDraft({...draft,workshops:wks.map((w,x)=>x==i?{...w,[field]:v}:w)});
 const addWk=()=>setDraft({...draft,workshops:[...wks,newWorkshop()]});
 const delWk=i=>{const n=enrs.filter(r=>r.workshop_id===wks[i].id).length;if(!window.confirm("Remove this workshop?"+(n?"\n\n"+n+" enrolment request(s) exist for it. They stay in the Workshop approvals tab but the workshop will no longer be listed publicly.":"")))return;setDraft({...draft,workshops:wks.filter((_,x)=>x!=i)})};
+const toggleReg=async()=>{const next=regOpen!==true;
+ if(!window.confirm(next?"Open registration? New sign-ups and registration fee submissions will be accepted. Abstracts, abstract fees and workshops are not affected.":"Close registration? New sign-ups and registration fee submissions will be blocked. Abstracts, abstract fees and workshops are not affected."))return;
+ const{error}=await sb.from("app_settings").upsert({key:"registration_open",value:next,updated_at:new Date().toISOString()});
+ if(error)return flash(error.message.includes("app_settings")?"Run supabase/registration_toggle.sql in the Supabase SQL Editor first.":error.message);
+ setRegOpen(next);flash(next?"Registration is now OPEN.":"Registration is now CLOSED.")};
 const saveContent=async()=>{const{error}=await sb.from("site_content").upsert({id:1,data:draft});if(error)return flash(error.message);setC(draft);flash("Saved. The public site now shows these changes.")};
 const Sel=(v,fn,o)=>h`<select value=${v} onChange=${e=>fn(e.target.value)} style="width:auto">${o.map(x=>h`<option key=${x}>${x}</option>`)}</select>`;
 const day=d=>d?new Date(d).toLocaleString():"";
@@ -73,6 +78,7 @@ const exportAbsShown=()=>exportAbs(absShown,sf==="All"?"ares26-abstracts.csv":"a
 
 return h`<div class="w sec"><div style="display:flex;justify-content:space-between"><h2>Admin panel</h2><button class="btn o s" onClick=${logout}>Sign out</button></div>
 ${msg&&h`<div class="ok">${msg}</div>`}
+<div class="card" style="margin-bottom:16px;padding:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><b>Registration: <span class=${"badge "+(regOpen===true?"Accepted":"Rejected")}>${regOpen===undefined?"Loading...":regOpen?"OPEN":"CLOSED"}</span></b><div class="mut" style="font-size:.82rem">Controls new sign-ups and registration fee submission only. Abstracts, abstract fees and workshops are separate.</div></div><button class=${"btn s"+(regOpen===true?" o dng":"")} disabled=${regOpen===undefined} onClick=${toggleReg}>${regOpen===true?"Close registration":"Open registration"}</button></div>
 <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">${[["reg","Registrations"],["abs","Abstracts"],["fee","Abstract fees"+(abss.filter(x=>x.status==="Accepted"&&x.fee_status==="Pending").length?" ("+abss.filter(x=>x.status==="Accepted"&&x.fee_status==="Pending").length+")":"")],["wk","Workshop approvals"+(cnt(enrs,"Pending")?" ("+cnt(enrs,"Pending")+")":"")],["amb","Ambassadors"],["ct","Content"],["csv","Export"]].map(([k,l])=>h`<button key=${k} class=${"btn s"+(tab==k?"":" o")} onClick=${()=>{setT(k);setSf("All");setQ("");setWkf("All")}}>${l}</button>`)}<button class="btn o s" onClick=${load}>Refresh</button></div>
 <div class="g c5" style="margin-bottom:16px">${[["Registrations",regs.length],["Pending",cnt(regs,"Pending")],["Approved",cnt(regs,"Approved")],["Abstracts",abss.length],["Awaiting review",cnt(abss,"Submitted")+cnt(abss,"Under Review")],["Accepted - Oral",abss.filter(x=>absLabel(x)==="Accepted - Oral Presentation").length],["Accepted - Poster",abss.filter(x=>absLabel(x)==="Accepted - Poster Presentation").length],["Workshop requests",cnt(enrs,"Pending")+" pending"]].map(([l,n])=>h`<div class="card" key=${l} style="padding:12px"><b style="font-size:1.4rem">${n}</b><div class="mut" style="font-size:.8rem">${l}</div></div>`)}</div>
 ${(tab=="reg"||tab=="abs"||tab=="wk")&&h`<label style="max-width:240px">Filter by status<select value=${sf} onChange=${e=>setSf(e.target.value)}>${["All"].concat(tab!="abs"?["Pending","Approved","Rejected"]:["Submitted","Under Review","Accepted (all)","Accepted - Oral Presentation","Accepted - Poster Presentation","Rejected"]).map(x=>h`<option key=${x}>${x}</option>`)}</select></label>`}

@@ -1,8 +1,8 @@
-import {useState,h,REG_OPEN} from '../shared.js';
+import {useState,h} from '../shared.js';
 import {sb} from '../supabase.js';
 
 export default function Login(P){
-const{go}=P;const[e,setE]=useState(""),[p,setP]=useState(""),[er,setEr]=useState(""),[info,setInfo]=useState(""),[busy,setBusy]=useState(false);
+const{go}=P,REG_OPEN=P.regOpen===true;const[e,setE]=useState(""),[p,setP]=useState(""),[er,setEr]=useState(""),[info,setInfo]=useState(""),[busy,setBusy]=useState(false);
 const ok=async()=>{setEr("");setInfo("");if(!e||!p)return setEr("Enter your email and password.");setBusy(true);
  const{error}=await sb.auth.signInWithPassword({email:e.trim(),password:p});setBusy(false);
  if(error)return setEr(/confirm/i.test(error.message)?"Please confirm your email first. Check your inbox for the link.":"Email or password is incorrect.");

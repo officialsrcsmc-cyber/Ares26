@@ -3,7 +3,7 @@ import {sb,upload,signed,MAX_FILE} from '../supabase.js';
 import {AbstractFeeForm} from './AbstractFee.js';
 
 export default function Dashboard(P){
-const{session,profile,abs,go,logout,refresh,ct,enr}=P;
+const{session,profile,abs,go,logout,refresh,ct,enr}=P,REG_OPEN=P.regOpen===true;
 const[f,setF]=useState({}),[file,setFile]=useState(null),[err,setErr]=useState(""),[busy,setBusy]=useState(false),[cv,setCv]=useState(null),[cbusy,setCbusy]=useState(false),[cpy,setCpy]=useState("");
 if(session===undefined||(session&&profile===undefined))return h`<div class="dash"><p class="mut">Loading...</p></div>`;
 if(!session)return h`<div class="auth"><h2>Dashboard</h2><p class="sub">Log in to see your registration and abstracts.</p><div class="panel"><button class="btn block" onClick=${()=>go("login")}>Log in</button></div></div>`;
@@ -56,7 +56,7 @@ return h`<div class="dash">
 ${cd&&h`<div class="cd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${cd}</div>`}</div>
 </section>
 ${feeSec}
-${showReg?h`<section class="dsec"><h3>${profile.status==="Rejected"?"Payment rejected: upload a new proof":"Complete your registration: payment"}</h3>
+${showReg&&!REG_OPEN?h`<section class="dsec"><h3>Registration payment</h3><div class="item"><p class="sub" style="margin:0">Registration payments are currently closed. Please contact the organizing team at official.srcsmc@gmail.com if you need help.</p></div></section>`:showReg?h`<section class="dsec"><h3>${profile.status==="Rejected"?"Payment rejected: upload a new proof":"Complete your registration: payment"}</h3>
 <div class="pf-sec"><p class="ab-lbl">Registration fee</p><div class="pf-grid">${FEES.map(([l,v,k])=>h`<div class=${"pf-card"+(k==="amb"?" dk":"")+((k==="smc"&&profile.smc)||(k==="non"&&!profile.smc)?" me":"")} key=${k}><span class="ab-ico sm"><${Ic} n=${k==="amb"?"heart":k==="pg"?"user":"users"}/></span><div><p class="ab-lbl">${l}</p><p class="ab-val">PKR ${v.toLocaleString("en-US")}</p>${((k==="smc"&&profile.smc)||(k==="non"&&!profile.smc))&&h`<span class="ab-pill">Your category</span>`}</div></div>`)}</div></div>
 <div class="pf-sec"><p class="ab-lbl">Send payment to</p><div class="pf-grid">${ACCTS.map(([b,n,o])=>h`<div class="pf-card acct" key=${n}><span class="ab-ico sm"><${Ic} n="phone"/></span><div class="pf-body"><p class="ab-lbl">${b}</p><p class="ab-val pf-num">${n}</p><p class="ab-txt">${o}</p></div><button type="button" class="btn o s" onClick=${()=>copy(n,n)}>${cpy===n?"Copied ✓":"Copy"}</button></div>`)}</div><p class="mut" style="font-size:.9rem;margin:10px 0 0">Pay the fee, then enter the transfer details below.</p></div>
 <div class="panel">${I("Transaction date & time","txd","datetime-local")}${I("Account name","acct")}<label>Amount (PKR)<input type="text" inputMode="decimal" autoComplete="off" value=${f.amt||""} onInput=${e=>{e.target.value=num(e.target.value);set("amt")(e)}}/></label>${I("Transaction ID","tid")}

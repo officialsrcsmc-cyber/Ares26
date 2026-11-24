@@ -82,3 +82,6 @@ Note: the hard-coded late abstract in `EXTRA_ABS` (`src/shared.js`) has no accou
 ## Several accepted abstracts under one email address
 - Each accepted abstract gets its own payment link and its own email.
 - The participant dashboard shows one chip on the delegate pass per abstract (with its ARES26-ABS number) and a separate acceptance + fee card for each abstract.
+
+## Registration on/off switch (Admin panel)
+Run `supabase/registration_toggle.sql` once in the SQL Editor. Then use the **Open registration / Close registration** button at the top of the Admin panel. It controls only new sign-ups and registration fee (payment proof) submission, enforced in the database as well as on the site. Abstracts, abstract fees and workshops are unaffected. It starts closed. The old `REG_OPEN` constant and `close_registration.sql` / `open_registration.sql` are no longer needed.

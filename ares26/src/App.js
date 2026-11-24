@@ -1,4 +1,4 @@
-import {useState,useEffect,h,LOGO,LOGO_LIGHT,DEF,NAV,Faq,Ic,withWkIds,absFeeRef,REG_OPEN,ABS_OPEN} from './shared.js';
+import {useState,useEffect,h,LOGO,LOGO_LIGHT,DEF,NAV,Faq,Ic,withWkIds,absFeeRef,ABS_OPEN} from './shared.js';
 import {sb} from './supabase.js';
 
 import Home from './pages/Home.js';
@@ -29,7 +29,11 @@ function Setup(){return h`<div class="w sec" style="max-width:560px"><h2>Setup n
 
 export default function App(){
 const[pg,setPg]=useState(()=>{const h=location.hash||"";if(/type=signup/.test(h))return"login";if(/type=recovery/.test(h))return"reset";const t=h.slice(1);if(absFeeRef(t))return"abstract-fee";return PAGES[t]?t:"home"}),[fref,setFref]=useState(()=>absFeeRef((location.hash||"").slice(1))),[menu,setMenu]=useState(false),
-[session,setSession]=useState(undefined),[profile,setProfile]=useState(undefined),[abs,setA]=useState([]),[ct,setC]=useState(DEF),[enr,setEnr]=useState([]);
+[session,setSession]=useState(undefined),[profile,setProfile]=useState(undefined),[abs,setA]=useState([]),[ct,setC]=useState(DEF),[enr,setEnr]=useState([]),[regOpen,setRegOpen]=useState(undefined);
+
+// admin-controlled registration switch (sign-ups + registration fee submission). Closed if the setting can't be read.
+useEffect(()=>{if(!sb)return;
+ sb.from("app_settings").select("value").eq("key","registration_open").maybeSingle().then(({data,error})=>setRegOpen(!error&&!!data&&data.value===true))},[]);
 
 // private abstract fee link: #abstract-submission-<ref_no> (also works when pasted while the site is already open)
 useEffect(()=>{const f=()=>{const r=absFeeRef((location.hash||"").slice(1));if(r){setFref(r);setPg("abstract-fee")}};window.addEventListener("hashchange",f);return()=>window.removeEventListener("hashchange",f)},[]);
@@ -55,7 +59,8 @@ useEffect(()=>{refresh()},[session&&session.user.id]);
 useEffect(()=>{if(!menu)return;const k=e=>{if(e.key==="Escape")setMenu(false)};window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k)},[menu]);
 const go=p=>{const r=absFeeRef(p);if(r)setFref(r);setPg(r?"abstract-fee":p);setMenu(false);window.scrollTo(0,0);try{location.hash=p}catch(e){}};
 const logout=async()=>{await sb.auth.signOut();setProfile(null);setA([]);setEnr([]);go("home")};
-const P={go,sb,session,profile,refresh,logout,abs,ct,setC,enr,fref},Page=PAGES[pg]||Home;
+const REG_OPEN=regOpen===true;
+const P={go,sb,session,profile,refresh,logout,abs,ct,setC,enr,fref,regOpen,setRegOpen},Page=PAGES[pg]||Home;
 const nav=(k,l,mob)=>h`<a key=${k} href=${"#"+k} class=${pg==k?"on":""} aria-current=${pg==k?"page":undefined} onClick=${e=>{e.preventDefault();go(k)}}>${l}</a>`;
 const adm=profile&&profile.is_admin;
 return h`<div><header class=${pg==="abstracts"?"hd-static":""}><div class="w hd"><a href="#home" class="brand" aria-label="ARES’26 home" onClick=${e=>{e.preventDefault();go("home")}}><img src=${LOGO_LIGHT} alt="ARES’26"/></a><div class="sp"/><nav aria-label="Main">${NAV.map(([k,l])=>nav(k,l))}${adm&&nav("ares-admin","Admin")}</nav>

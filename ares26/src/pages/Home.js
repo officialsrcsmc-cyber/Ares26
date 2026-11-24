@@ -1,5 +1,5 @@
 import HERO from '../assets/hero-building.webp';
-import {useState,useEffect,h,LOGO,BANK,DISC,SECT,DEF,left,NAV,Faq,Ic,REG_OPEN,ABS_OPEN} from '../shared.js';
+import {useState,useEffect,h,LOGO,BANK,DISC,SECT,DEF,left,NAV,Faq,Ic,ABS_OPEN} from '../shared.js';
 
 const Head=({t,id,sub})=>h`<div class="hm-head"><h2 class="ab-h" id=${id}>${t}</h2>${sub&&h`<p class="mut">${sub}</p>`}</div>`;
 const initials=n=>n.split(" ").map(x=>x[0]).join("").slice(0,2);
@@ -22,7 +22,7 @@ steth:[["path",{d:"M5 3H4v6a5 5 0 0 0 10 0V3h-1"}],["path",{d:"M9 14v1a5 5 0 0 0
 scalpel:[["path",{d:"M20.5 3.5c-4 1-9 5-12 10l2 2c5-3 9-8 10-12z"}],["path",{d:"M8.5 13.5L4 20l6.5-4.5"}]]};
 const TI=({n})=>h`<svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${TP[n].map(([t,a,c],i)=>h`<${t} key=${i} ...${a}>${c}<//>`)}</svg>`;
 
-export default function Home(P){const{ct,go}=P;return h`<div>
+export default function Home(P){const{ct,go}=P,REG_OPEN=P.regOpen===true;return h`<div>
 <section class="hero"><div class="hero-bg" style=${"background-image:url(\""+HERO+"\")"} aria-hidden="true"></div><div class="w hero-in"><div class="hero-txt">
 <p class="hero-eyebrow"><span>ARES’26</span><i aria-hidden="true"></i><span>SARGODHA MEDICAL COLLEGE</span></p>
 <h1>ARES’26: Academic Research & Excellence Symposium</h1>
