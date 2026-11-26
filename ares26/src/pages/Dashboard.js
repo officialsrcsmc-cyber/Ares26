@@ -1,4 +1,4 @@
-import {absLabel,useState,useEffect,h,num,LOGO,BANK,FEES,ACCTS,Ic,ambFind,DISC,SECT,left,wkDate,ABS_FEE,absRef,absSlug,ABS_OPEN,GUIDE_URL} from '../shared.js';
+import {absLabel,useState,useEffect,h,num,LOGO,BANK,FEES,ACCTS,Ic,ambFind,DISC,SECT,left,wkDate,ABS_FEE,absRef,absSlug,ABS_OPEN} from '../shared.js';
 import {sb,upload,signed,MAX_FILE} from '../supabase.js';
 import {AbstractFeeForm} from './AbstractFee.js';
 import PosterUpload,{posterEligible} from './PosterUpload.js';
@@ -45,7 +45,7 @@ const pay=async()=>{
  catch(e){setErr(e.message||"Upload failed. Try again.")}
  setBusy(false)};
 return h`<div class="dash">
-<div class="dtop"><h2>Dashboard</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn s" href=${GUIDE_URL} target="_blank" rel="noopener noreferrer">Presenter Guidelines</a><button class="btn o s" onClick=${logout}>Log out</button></div></div>
+<div class="dtop"><h2>Dashboard</h2><button class="btn o s" onClick=${logout}>Log out</button></div>
 <section class="pass" aria-label="Delegate pass">
 <div class="pass-top"><div class="lg"><img src=${LOGO} alt="ARES’26"/></div>
 <p class="lbl">Delegate pass</p><h2 class="nm">${profile.first_name} ${profile.last_name}</h2>
@@ -78,7 +78,7 @@ ${err&&h`<div class="err" role="alert">${err}</div>`}<button class="btn block" d
 <div><p class="tkt-lbl">Ticket no.</p><p class="tkt-no">${tno}</p></div>
 ${ok?h`<span class="tkt-bars" aria-hidden="true"></span><p class="tkt-note">Admit one. Show at the workshop desk.</p>`:h`<p class="tkt-note">${no?"Contact the organizing team if you think this is a mistake.":"The team will confirm your seat soon."}</p>`}</div></article>`}):h`<p class="empty">${profile.status==="Approved"?"You have not enrolled in a workshop yet. Pick one to request your ticket.":"Workshop enrolment opens once your registration is approved."}</p>`}
 <button class="btn o" onClick=${()=>go("workshops")}>${(enr||[]).length?"Browse workshops":"See workshops"}</button></section>
-<section class="dsec"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h3 style="margin:0">Abstract acceptance status</h3><a class="btn o s" href=${GUIDE_URL} target="_blank" rel="noopener noreferrer">Presenter Guidelines</a></div>${accN>1&&h`<p class="mut" style="font-size:.9rem;margin:0 0 10px">You have ${accN} accepted abstracts. Each one has its own reference number, payment link and PKR ${ABS_FEE} printing & setup fee, shown separately below.</p>`}${abs.length?abs.map(a=>{const st=a.status,steps=["Submitted","Under Review",st==="Rejected"?"Rejected":"Accepted"],at=steps.indexOf(st),
+<section class="dsec"><h3>Abstract acceptance status</h3>${accN>1&&h`<p class="mut" style="font-size:.9rem;margin:0 0 10px">You have ${accN} accepted abstracts. Each one has its own reference number, payment link and PKR ${ABS_FEE} printing & setup fee, shown separately below.</p>`}${abs.length?abs.map(a=>{const st=a.status,steps=["Submitted","Under Review",st==="Rejected"?"Rejected":"Accepted"],at=steps.indexOf(st),
  msg=st==="Accepted"?"Congratulations! Your abstract has been accepted for "+(String(a.category).toLowerCase()==="poster"?"poster":"oral")+" presentation. Further instructions will be shared with you.":st==="Rejected"?"Unfortunately your abstract was not accepted this time. Thank you for submitting, and we hope to see you at ARES’26.":st==="Under Review"?"Your abstract is being reviewed by the scientific committee.":"We received your abstract. It will be reviewed soon.";
  return h`<div class=${"item astat "+st.replace(/ /g,"")} key=${a.id}><b>${a.title}</b><div class="meta">${a.discipline}, ${a.category}</div>${st==="Accepted"&&h`<span class="badge Accepted" style="margin-top:6px">${absLabel(a)}</span>`}
 <ol class="trk" aria-label="Abstract progress">${steps.map((x,i)=>h`<li key=${x} class=${(i<at||(i==at&&st!=="Submitted"&&st!=="Under Review")?"done ":"")+(i==at?"cur":"")}><i aria-hidden="true">${i<at||(i==at&&(st==="Accepted"||st==="Rejected"))?(st==="Rejected"&&i==at?"✕":"✓"):i+1}</i><span>${x==="Accepted"?absLabel(a):x}</span></li>`)}</ol>

@@ -1,4 +1,4 @@
-import {useState,h} from '../shared.js';
+import {useState,h,GUIDE_URL} from '../shared.js';
 import {sb,upload,signed,MAX_POSTER} from '../supabase.js';
 
 // A poster can be uploaded only for an Accepted POSTER abstract whose PKR fee has been Approved (also enforced in supabase/poster_upload.sql)
@@ -36,4 +36,5 @@ ${has?h`<div class="ok" role="status">Poster received${a.poster_at?" on "+new Da
 ${file&&h`<p class="mut" style="font-size:.85rem;margin:6px 0 0">${file.name} · ${mb(file.size)}</p>`}
 ${ok&&!has&&h`<div class="ok" role="status" style="margin-top:8px">Poster uploaded.</div>`}
 ${err&&h`<div class="err" role="alert" style="margin-top:8px">${err}</div>`}
-<button class="btn" style="margin-top:10px" disabled=${!file||busy} aria-busy=${busy} onClick=${send}>${busy?"Uploading...":has?"Replace poster":"Upload poster"}</button></div>`}
+<button class="btn" style="margin-top:10px" disabled=${!file||busy} aria-busy=${busy} onClick=${send}>${busy?"Uploading...":has?"Replace poster":"Upload poster"}</button>
+<button type="button" class="btn o" style="margin-top:10px;display:block" onClick=${()=>window.open(GUIDE_URL,"_blank","noopener,noreferrer")}>Presenter Guidelines</button></div>`}
