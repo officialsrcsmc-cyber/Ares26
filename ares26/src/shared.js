@@ -11,6 +11,7 @@ export const ABS_OPEN=false;
 export const BANK="Bank, account title and account number will be announced by the organizing committee.";
 export const FEES=[["SMC Students",500,"smc"],["Non SMC",1200,"non"],["With Ambassador Code",800,"amb"],["Post Graduate",1000,"pg"]];
 export const ABS_FEE=500;
+export const GUIDE_URL="https://drive.google.com/file/d/1kQegs2RKC7Y_Dajh6aou8fG7m-vBm8Ja/view?usp=drivesdk";
 export const ABS_LABELS=["Submitted","Under Review","Accepted - Oral Presentation","Accepted - Poster Presentation","Rejected"];
 export const absLabel=a=>a&&a.status==="Accepted"?"Accepted - "+(String(a.category).toLowerCase()==="poster"?"Poster":"Oral")+" Presentation":(a?a.status:"");
 export const absFromLabel=l=>l==="Accepted - Oral Presentation"?{status:"Accepted",category:"Oral"}:l==="Accepted - Poster Presentation"?{status:"Accepted",category:"Poster"}:{status:l};

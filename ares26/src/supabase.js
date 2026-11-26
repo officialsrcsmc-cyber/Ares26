@@ -6,6 +6,7 @@ const url=import.meta.env.VITE_SUPABASE_URL,key=import.meta.env.VITE_SUPABASE_AN
 export const sb=url&&key?createClient(url,key,{auth:{flowType:'implicit',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}}):null;
 
 export const MAX_FILE=5*1024*1024;
+export const MAX_POSTER=15*1024*1024;
 const ext=n=>((n.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''))||'bin';
 
 // Uploads to <bucket>/<userId>/<timestamp>.<ext> and returns the stored path
