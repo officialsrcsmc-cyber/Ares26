@@ -89,3 +89,17 @@ Note: the hard-coded late abstract in `EXTRA_ABS` (`src/shared.js`) has no accou
 
 ## Registration on/off switch (Admin panel)
 Run `supabase/registration_toggle.sql` once in the SQL Editor. Then use the **Open registration / Close registration** button at the top of the Admin panel. It controls only new sign-ups and registration fee (payment proof) submission, enforced in the database as well as on the site. Abstracts, abstract fees and workshops are unaffected. It starts closed. The old `REG_OPEN` constant and `close_registration.sql` / `open_registration.sql` are no longer needed.
+
+## Send the WhatsApp group link to approved registrations (Admin > WhatsApp group)
+
+Only registrations with status **Approved** are ever listed or messaged. The two server functions re-check this themselves, so pending/rejected people can never receive anything.
+
+1. Run `supabase/group_link.sql` once in the SQL Editor (adds the "already sent" columns; it replaces `protect_profile()` and keeps the existing rules).
+2. Open **Admin > WhatsApp group**, paste your group invite link (`https://chat.whatsapp.com/...`) and edit the message (`{name}` and `{link}` are filled in per person).
+3. Pick how to send:
+   - **1. Broadcast list (free):** download the approved contacts `.vcf`, import to your phone, create a Broadcast list in WhatsApp Business (max 256 per list) and paste the copied message. Recipients must have saved your number.
+   - **2. One-click chats (free):** press *Send on WhatsApp* next to each person; the chat opens with the message typed and you tap Send. Opened chats are remembered.
+   - **3. Email:** deploy `supabase functions deploy send-group-emails` (add `--no-verify-jwt` if sending says *Invalid JWT*). Uses the same `RESEND_API_KEY` / `MAIL_FROM` secrets. Use **Send test to me** first.
+   - **4. WhatsApp Business API (automatic, paid):** deploy `supabase functions deploy send-group-whatsapp` (add `--no-verify-jwt` if needed). In Meta's WhatsApp Cloud API create a message template with exactly two variables, e.g. `Hello {{1}}, your ARES'26 registration is approved. Join the participants' group: {{2}}` ({{1}} = first name, {{2}} = group link) and wait for Meta to approve it. Then set the secrets:
+     `supabase secrets set WA_TOKEN=<permanent access token> WA_PHONE_ID=<phone number ID> WA_TEMPLATE=<template name> WA_LANG=en`
+     Messages are billed by Meta per conversation. Use **Send test to my number** first (it goes to the WhatsApp number on your admin profile).
