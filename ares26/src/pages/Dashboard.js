@@ -45,7 +45,7 @@ const pay=async()=>{
  catch(e){setErr(e.message||"Upload failed. Try again.")}
  setBusy(false)};
 return h`<div class="dash">
-<div class="dtop"><h2>Dashboard</h2><button class="btn o s" onClick=${logout}>Log out</button></div>
+<div class="dtop"><h2>Dashboard</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn s" href=${GUIDE_URL} target="_blank" rel="noopener noreferrer">Presenter Guidelines</a><button class="btn o s" onClick=${logout}>Log out</button></div></div>
 <section class="pass" aria-label="Delegate pass">
 <div class="pass-top"><div class="lg"><img src=${LOGO} alt="ARES’26"/></div>
 <p class="lbl">Delegate pass</p><h2 class="nm">${profile.first_name} ${profile.last_name}</h2>
