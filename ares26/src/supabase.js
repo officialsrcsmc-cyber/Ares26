@@ -7,12 +7,14 @@ export const sb=url&&key?createClient(url,key,{auth:{flowType:'implicit',detectS
 
 export const MAX_FILE=5*1024*1024;
 export const MAX_POSTER=15*1024*1024;
+export const MAX_ORAL=25*1024*1024;
+const MIME={pdf:'application/pdf',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
 const ext=n=>((n.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''))||'bin';
 
 // Uploads to <bucket>/<userId>/<timestamp>.<ext> and returns the stored path
 export async function upload(bucket,uid,file){
   const path=uid+'/'+Date.now()+'.'+ext(file.name);
-  const {error}=await sb.storage.from(bucket).upload(path,file,{contentType:file.type||undefined});
+  const {error}=await sb.storage.from(bucket).upload(path,file,{contentType:file.type||MIME[ext(file.name)]||undefined});
   if(error)throw error;
   return path;
 }
